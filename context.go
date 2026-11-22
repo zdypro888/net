@@ -20,6 +20,7 @@ var ErrHTTPNotInContext = errors.New("http not in context")
 type requestTransportKey struct{}
 
 type httpSessionKey struct{}
+type singleAttemptKey struct{}
 type httpSession struct {
 	jar      http.CookieJar
 	redirect func(*http.Request, []*http.Request) error
@@ -29,6 +30,11 @@ type httpSession struct {
 // 不修改共享客户端；同一 ctx 派生的多轮请求复用传入的会话容器。
 func ContextWithHTTPSession(ctx context.Context, jar http.CookieJar, redirect func(*http.Request, []*http.Request) error) context.Context {
 	return context.WithValue(ctx, httpSessionKey{}, httpSession{jar: jar, redirect: redirect})
+}
+
+// ContextWithSingleAttempt 为不可重放的请求禁用库层重试和重定向，保留原 Cookie 会话及传输出口。
+func ContextWithSingleAttempt(ctx context.Context) context.Context {
+	return context.WithValue(ctx, singleAttemptKey{}, struct{}{})
 }
 
 // ContextWithTransport 为当前请求链指定传输出口，不修改共享 HTTP 客户端。

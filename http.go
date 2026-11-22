@@ -502,6 +502,11 @@ func (h *HTTP) RequestMethod(ctx context.Context, rawURL, method string, headers
 	if session, ok := ctx.Value(httpSessionKey{}).(httpSession); ok {
 		client.Jar, client.CheckRedirect = session.jar, session.redirect
 	}
+	if ctx.Value(singleAttemptKey{}) != nil {
+		total = 1
+		// 交还原 3xx 响应，避免 http.Client 在 307/308 时自动再次提交正文。
+		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	}
 	if transport, ok := ctx.Value(requestTransportKey{}).(http.RoundTripper); ok && transport != nil {
 		client.Transport = transport
 	}
