@@ -1,6 +1,6 @@
 module github.com/zdypro888/net
 
-go 1.27.2
+go 1.27.4
 
 require (
 	github.com/andybalholm/brotli v1.3.0
